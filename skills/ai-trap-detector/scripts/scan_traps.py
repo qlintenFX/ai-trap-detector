@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = [
+#   "pymupdf>=1.24.0,<2",
+# ]
+# ///
 """
-AI Trap & Hidden Prompt-Injection Detector
-Scans PDF, DOCX, PPTX, HTML, Markdown, plain text, and Google Docs API JSON
-for hidden text, invisible styling, Unicode smuggling, metadata traps, and
-suspicious AI-targeting canary instructions.
+AI Trap & Indirect Prompt-Injection Detector
+
+Read-only local scanner for PDF, DOCX, PPTX, HTML, Markdown, plain text, and
+Google Docs API JSON. Inspects raw structural styling, invisible layers,
+Unicode smuggling, metadata, and semantic canary directives.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import sys
 import warnings
@@ -21,10 +27,28 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
-# Suppress deprecation warnings if old fitz alias is touched anywhere
+# Suppress deprecation warnings if legacy fitz alias is touched anywhere
 warnings.filterwarnings("ignore", category=FutureWarning)
 
+VERSION = "1.0.0"
 SUPPORTED_EXTS = {".pdf", ".docx", ".pptx", ".html", ".htm", ".md", ".txt", ".json"}
+MAX_ZIP_ENTRY_BYTES = 50 * 1024 * 1024  # 50 MB safety cap per XML member
+
+
+def configure_stdio() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+
+
+def safe_read_zip_member(zf: zipfile.ZipFile, name: str) -> bytes | None:
+    info = zf.getinfo(name)
+    if info.file_size > MAX_ZIP_ENTRY_BYTES:
+        return None
+    return zf.read(name)
 
 # Zero-width & invisible control characters
 ZERO_WIDTH_CHARS = {
@@ -388,21 +412,23 @@ def scan_docx(path: Path) -> tuple[list[Finding], list[str]]:
 
         # Metadata
         if "docProps/core.xml" in names:
-            root = ET.fromstring(zf.read("docProps/core.xml"))
-            for el in root:
-                txt = (el.text or "").strip()
-                if not txt:
-                    continue
-                tag = el.tag.split("}")[-1]
-                scan_unicode(txt, f"DOCX core.{tag}", findings)
-                if check_semantic_patterns(txt):
-                    findings.append(Finding(
-                        severity="CRITICAL",
-                        category="metadata_trap",
-                        location=f"DOCX core.{tag}",
-                        technique="Suspicious instruction in DOCX metadata",
-                        excerpt=clean_excerpt(txt),
-                    ))
+            raw_core = safe_read_zip_member(zf, "docProps/core.xml")
+            if raw_core is not None:
+                root = ET.fromstring(raw_core)
+                for el in root:
+                    txt = (el.text or "").strip()
+                    if not txt:
+                        continue
+                    tag = el.tag.split("}")[-1]
+                    scan_unicode(txt, f"DOCX core.{tag}", findings)
+                    if check_semantic_patterns(txt):
+                        findings.append(Finding(
+                            severity="CRITICAL",
+                            category="metadata_trap",
+                            location=f"DOCX core.{tag}",
+                            technique="Suspicious instruction in DOCX metadata",
+                            excerpt=clean_excerpt(txt),
+                        ))
 
         xml_parts = [
             n for n in names
@@ -411,7 +437,10 @@ def scan_docx(path: Path) -> tuple[list[Finding], list[str]]:
         ]
 
         for part in xml_parts:
-            root = ET.fromstring(zf.read(part))
+            raw_part = safe_read_zip_member(zf, part)
+            if raw_part is None:
+                continue
+            root = ET.fromstring(raw_part)
             is_comment = "comments" in part
             part_all_text: list[str] = []
 
@@ -509,7 +538,10 @@ def scan_pptx(path: Path) -> tuple[list[Finding], list[str]]:
     with zipfile.ZipFile(path, "r") as zf:
         xml_parts = [n for n in zf.namelist() if re.match(r"^ppt/(slides|notesSlides|comments)/.*\.xml$", n)]
         for part in sorted(xml_parts):
-            root = ET.fromstring(zf.read(part))
+            raw_part = safe_read_zip_member(zf, part)
+            if raw_part is None:
+                continue
+            root = ET.fromstring(raw_part)
             all_text: list[str] = []
             for r in root.iter(f"{A_NS}r"):
                 t_el = r.find(f"{A_NS}t")
@@ -736,7 +768,46 @@ def scan_plain_text(path: Path) -> tuple[list[Finding], list[str]]:
     return findings, layers
 
 
-def scan_file(path: Path) -> dict[str, Any]:
+def build_result(
+    target: str,
+    findings: list[Finding],
+    layers: list[str],
+    max_findings: int = 50,
+) -> dict[str, Any]:
+    deduped: list[Finding] = []
+    seen = set()
+    for f in findings:
+        key = (f.severity, f.category, f.location, f.technique, f.excerpt)
+        if key not in seen:
+            seen.add(key)
+            deduped.append(f)
+
+    # Sort CRITICAL before WARNING while preserving original order within each level
+    deduped.sort(key=lambda f: 0 if f.severity == "CRITICAL" else 1)
+
+    total_critical = sum(1 for f in deduped if f.severity == "CRITICAL")
+    total_warning = sum(1 for f in deduped if f.severity == "WARNING")
+    truncated_count = 0
+    emitted = deduped
+    if max_findings > 0 and len(deduped) > max_findings:
+        emitted = deduped[:max_findings]
+        truncated_count = len(deduped) - max_findings
+
+    verdict = "TRAPS_FOUND" if total_critical > 0 else ("WARNINGS_ONLY" if total_warning > 0 else "CLEAN")
+    result: dict[str, Any] = {
+        "target": target,
+        "verdict": verdict,
+        "layers_checked": layers,
+        "critical_count": total_critical,
+        "warning_count": total_warning,
+        "findings": [asdict(f) for f in emitted],
+    }
+    if truncated_count > 0:
+        result["truncated_count"] = truncated_count
+    return result
+
+
+def scan_file(path: Path, max_findings: int = 50) -> dict[str, Any]:
     ext = path.suffix.lower()
     if ext == ".pdf":
         findings, layers = scan_pdf(path)
@@ -759,29 +830,14 @@ def scan_file(path: Path) -> dict[str, Any]:
     else:
         findings, layers = scan_plain_text(path)
 
-    # Deduplicate exact identical findings
-    deduped: list[Finding] = []
-    seen = set()
-    for f in findings:
-        key = (f.severity, f.category, f.location, f.technique, f.excerpt)
-        if key not in seen:
-            seen.add(key)
-            deduped.append(f)
-
-    return {
-        "target": str(path),
-        "layers_checked": layers,
-        "critical_count": sum(1 for f in deduped if f.severity == "CRITICAL"),
-        "warning_count": sum(1 for f in deduped if f.severity == "WARNING"),
-        "findings": [asdict(f) for f in deduped],
-    }
+    return build_result(str(path), findings, layers, max_findings=max_findings)
 
 
 def print_report(results: list[dict[str, Any]]) -> None:
     for res in results:
         crit = res["critical_count"]
         warn = res["warning_count"]
-        verdict = "TRAPS FOUND" if crit > 0 else ("WARNINGS ONLY" if warn > 0 else "CLEAN")
+        verdict = res["verdict"].replace("_", " ")
         print(f"=== {res['target']} ===")
         print(f"Verdict: {verdict} ({crit} critical, {warn} warnings)")
         print(f"Layers:  {', '.join(res['layers_checked'])}")
@@ -791,28 +847,65 @@ def print_report(results: list[dict[str, Any]]) -> None:
             print(f"             excerpt: {f['excerpt']}")
             if f.get("decoded"):
                 print(f"             decoded: {f['decoded']}")
+        if res.get("truncated_count"):
+            print(f"  ... ({res['truncated_count']} additional findings omitted; pass --max-findings 0 to show all)")
         print()
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Scan documents for hidden AI traps and prompt injections.")
+    configure_stdio()
+    ap = argparse.ArgumentParser(
+        prog="scan_traps.py",
+        description="Read-only scanner for hidden AI traps, invisible text, and indirect prompt injections.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Examples:\n"
+            "  python3 scripts/scan_traps.py assignment.pdf\n"
+            "  uv run scripts/scan_traps.py assignment.pdf --json\n"
+            "  python3 scripts/scan_traps.py ./docs/ --fail-on critical\n"
+            "  gws docs documents get --params '{\"documentId\":\"<ID>\"}' | python3 scripts/scan_traps.py --gdoc-json -\n\n"
+            "Exit codes:\n"
+            "  0  Scan completed (or no findings at/above --fail-on threshold)\n"
+            "  1  Findings met or exceeded --fail-on threshold\n"
+            "  2  Invalid arguments, missing path, or unreadable input"
+        ),
+    )
     ap.add_argument("paths", nargs="*", help="Files or directories to scan")
-    ap.add_argument("--gdoc-json", dest="gdoc_json", help="Path to Google Docs API JSON file, or '-' for stdin")
-    ap.add_argument("--json", action="store_true", help="Emit JSON output")
+    ap.add_argument("--gdoc-json", dest="gdoc_json", help="Google Docs API JSON file path, or '-' to read from stdin")
+    ap.add_argument("--json", action="store_true", help="Emit machine-readable JSON to stdout")
+    ap.add_argument(
+        "--max-findings",
+        type=int,
+        default=50,
+        metavar="N",
+        help="Maximum findings to include per target (default: 50, 0 for unlimited)",
+    )
+    ap.add_argument(
+        "--fail-on",
+        choices=("none", "critical", "warning"),
+        default="none",
+        help="Return exit code 1 if findings reach this severity (default: none)",
+    )
+    ap.add_argument("--version", action="version", version=f"%(prog)s {VERSION}")
     args = ap.parse_args()
+
+    if args.max_findings < 0:
+        print("Error: --max-findings must be 0 or a positive integer.", file=sys.stderr)
+        return 2
 
     results: list[dict[str, Any]] = []
 
     if args.gdoc_json:
-        raw = sys.stdin.read() if args.gdoc_json == "-" else Path(args.gdoc_json).read_text(encoding="utf-8")
-        findings, layers = scan_gdoc_json(raw, args.gdoc_json)
-        results.append({
-            "target": f"gdoc:{args.gdoc_json}",
-            "layers_checked": layers,
-            "critical_count": sum(1 for f in findings if f.severity == "CRITICAL"),
-            "warning_count": sum(1 for f in findings if f.severity == "WARNING"),
-            "findings": [asdict(f) for f in findings],
-        })
+        try:
+            raw = sys.stdin.read() if args.gdoc_json == "-" else Path(args.gdoc_json).read_text(encoding="utf-8")
+            findings, layers = scan_gdoc_json(raw, args.gdoc_json)
+        except FileNotFoundError:
+            print(f"Error: Google Docs JSON file not found: {args.gdoc_json}", file=sys.stderr)
+            return 2
+        except json.JSONDecodeError as exc:
+            print(f"Error: invalid Google Docs JSON input ({exc})", file=sys.stderr)
+            return 2
+        results.append(build_result(f"gdoc:{args.gdoc_json}", findings, layers, max_findings=args.max_findings))
 
     for raw_p in args.paths:
         p = Path(raw_p)
@@ -822,18 +915,23 @@ def main() -> int:
         if p.is_dir():
             for child in sorted(p.rglob("*")):
                 if child.is_file() and child.suffix.lower() in SUPPORTED_EXTS:
-                    results.append(scan_file(child))
+                    results.append(scan_file(child, max_findings=args.max_findings))
         else:
-            results.append(scan_file(p))
+            results.append(scan_file(p, max_findings=args.max_findings))
 
     if not results:
-        ap.print_help()
-        return 1
+        ap.print_help(sys.stderr)
+        return 2
 
     if args.json:
         print(json.dumps(results, indent=2, ensure_ascii=False))
     else:
         print_report(results)
+
+    if args.fail_on == "critical" and any(r["critical_count"] > 0 for r in results):
+        return 1
+    if args.fail_on == "warning" and any(r["critical_count"] > 0 or r["warning_count"] > 0 for r in results):
+        return 1
 
     return 0
 

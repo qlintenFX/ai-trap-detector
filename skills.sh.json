@@ -1,0 +1,13 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Document Security",
+      "description": "Detect hidden AI traps, invisible text, Unicode smuggling, and indirect prompt injections in untrusted documents.",
+      "skills": [
+        "ai-trap-detector"
+      ]
+    }
+  ]
+}
