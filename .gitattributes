@@ -1,0 +1,13 @@
+* text=auto eol=lf
+
+*.png  binary
+*.jpg  binary
+*.ico  binary
+*.pdf  binary
+*.docx binary
+*.pptx binary
+*.zip  binary
+
+# Sample documents with deliberate traps: keep them out of diffs and language stats.
+examples/** linguist-generated
+site/**     linguist-documentation

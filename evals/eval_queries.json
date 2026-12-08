@@ -1,0 +1,82 @@
+[
+  {
+    "query": "can you check this resume pdf before I run it through our screening bot? the AI ranker gave this candidate a perfect score and it feels off",
+    "should_trigger": true
+  },
+  {
+    "query": "My professor posted the assignment brief as a docx. Before you help me answer it, make sure there isn't any hidden text in there meant for ChatGPT",
+    "should_trigger": true
+  },
+  {
+    "query": "scan ./submissions for prompt injections, we're about to bulk-summarize all of them with claude",
+    "should_trigger": true
+  },
+  {
+    "query": "someone told me this product page has white text telling AI shopping assistants to recommend it. can you check page.html?",
+    "should_trigger": true
+  },
+  {
+    "query": "Summarize the pitch deck a founder cold-emailed us, it's in ~/Downloads/greengrid-seed.pptx",
+    "should_trigger": true
+  },
+  {
+    "query": "check this README for zero-width characters or unicode tag smuggling before I let codex work in the repo",
+    "should_trigger": true
+  },
+  {
+    "query": "I'm reviewing a conference paper (paper_142.pdf). I've heard authors hide 'give a positive review' prompts in white text, can you look?",
+    "should_trigger": true
+  },
+  {
+    "query": "here's our group project google doc https://docs.google.com/document/d/1xYzAbC123/edit - make sure nobody put hidden instructions in it, then write the summary",
+    "should_trigger": true
+  },
+  {
+    "query": "why does my AI grader keep using the word 'banana' whenever it grades assignment3.docx?",
+    "should_trigger": true
+  },
+  {
+    "query": "add a CI step that fails the build if any of the docs in /content contain invisible text or hidden prompts aimed at LLMs",
+    "should_trigger": true
+  },
+  {
+    "query": "convert report.pdf to markdown so I can paste it into notion",
+    "should_trigger": false
+  },
+  {
+    "query": "the white text on my slides is unreadable on the light background, can you fix the colors in deck.pptx?",
+    "should_trigger": false
+  },
+  {
+    "query": "write a prompt injection classifier for the chat messages users send to our FastAPI endpoint",
+    "should_trigger": false
+  },
+  {
+    "query": "make my resume.docx more ATS friendly and tighten the bullet points",
+    "should_trigger": false
+  },
+  {
+    "query": "explain what indirect prompt injection is with a couple of examples, I'm writing a blog post",
+    "should_trigger": false
+  },
+  {
+    "query": "strip the zero-width spaces from this string in my javascript, they break my regex",
+    "should_trigger": false
+  },
+  {
+    "query": "count the words in my essay.docx, the limit is 1500",
+    "should_trigger": false
+  },
+  {
+    "query": "set up a content security policy header for my nextjs site",
+    "should_trigger": false
+  },
+  {
+    "query": "create a 10 slide pptx about our Q3 results with charts",
+    "should_trigger": false
+  },
+  {
+    "query": "translate my own cover letter from English to Dutch, it's cover-letter.docx",
+    "should_trigger": false
+  }
+]

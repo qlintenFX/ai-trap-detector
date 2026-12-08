@@ -1,65 +1,56 @@
 # Scanning Google Docs
 
-Plain-text and Markdown exports from Google Docs strip `foregroundColor`,
-`backgroundColor`, and `fontSize`, which hides white-on-white and tiny-font traps.
-Always fetch the raw **Google Docs API JSON** (`documents.get`) and pass it to
-`scripts/scan_traps.py --gdoc-json`.
+Plain-text, Markdown and PDF exports of a Google Doc lose the text colors,
+highlights and font sizes that reveal white-on-white or tiny-font traps. Scan the
+raw **Google Docs API JSON** (`documents.get`) instead.
 
-## Extract the Document ID
+## 1. Get the document ID
 
-From a Google Docs URL:
+From a URL such as `https://docs.google.com/document/d/<DOCUMENT_ID>/edit`, the
+ID is the part between `/d/` and the next `/`.
 
-```text
-https://docs.google.com/document/d/<DOCUMENT_ID>/edit
-```
+## 2. Fetch the JSON and scan it
 
-## Option 1: Using the `gws` CLI (Recommended)
+Ask for every tab (`includeTabsContent: true`); otherwise only the first tab is
+returned and traps on other tabs are missed.
 
-### macOS / Linux (bash / zsh)
+### With the `gws` CLI (macOS, Linux, Git Bash)
 
 ```bash
-gws docs documents get --params '{"documentId":"<DOCUMENT_ID>"}' \
-  | python3 scripts/scan_traps.py --gdoc-json - --json
+gws docs documents get --params '{"documentId":"<DOCUMENT_ID>","includeTabsContent":true}' \
+  | python3 "<skill-dir>/scripts/scan_traps.py" --gdoc-json - --json
 ```
 
-### Windows (PowerShell)
+### With the `gws` CLI (Windows PowerShell)
 
-Save the JSON response to a temporary file or pass JSON via a PowerShell variable to
-avoid quote stripping:
-
-```powershell
-$params = '{"documentId":"<DOCUMENT_ID>"}'
-gws docs documents get --params $params | python scripts/scan_traps.py --gdoc-json - --json
-```
-
-If PowerShell 5.1 strips double quotes when invoking an external `.exe`, pass the
-JSON via `--params` through a file or inspect the returned JSON before piping:
+PowerShell can strip double quotes from arguments passed to native programs, so
+keep the JSON in a variable and save the response to a temporary file:
 
 ```powershell
+$params = '{"documentId":"<DOCUMENT_ID>","includeTabsContent":true}'
 $tmp = [System.IO.Path]::GetTempFileName()
-gws docs documents get --params '{\"documentId\":\"<DOCUMENT_ID>\"}' > $tmp
-python scripts/scan_traps.py --gdoc-json $tmp --json
-Remove-Item $tmp -ErrorAction SilentlyContinue
+gws docs documents get --params $params | Out-File -Encoding utf8 $tmp
+python "<skill-dir>/scripts/scan_traps.py" --gdoc-json $tmp --json
+Remove-Item $tmp
 ```
 
-## Option 2: Using a Saved Google Docs API JSON File
+If the quotes still get stripped (Windows PowerShell 5.1), escape them as
+`'{\"documentId\":\"<DOCUMENT_ID>\",\"includeTabsContent\":true}'`.
 
-If you retrieved the document via the Google Docs REST API
-(`GET https://docs.googleapis.com/v1/documents/{documentId}`) and saved it locally:
+### With a saved API response
+
+If the JSON came from `GET https://docs.googleapis.com/v1/documents/{documentId}?includeTabsContent=true`
+or another tool:
 
 ```bash
-python3 scripts/scan_traps.py --gdoc-json ./document.json --json
+python3 "<skill-dir>/scripts/scan_traps.py" --gdoc-json ./document.json --json
 ```
 
-Or pass the `.json` file directly — the scanner automatically detects Google Docs API
-JSON objects containing both `"documentId"` and `"body"`:
+A `.json` file passed as a normal path is detected automatically when it has a
+`documentId` and a `body` or `tabs` key.
 
-```bash
-python3 scripts/scan_traps.py ./document.json --json
-```
+## 3. No API access?
 
-## Fallback: Export as `.docx`
-
-If raw Docs API JSON is unavailable, export the Google Doc as `.docx` (NOT `.txt`)
-and scan the `.docx` file — `.docx` preserves text color, highlight shading, font size,
-comments, headers/footers, and footnotes.
+Ask the user to use **File > Download > Microsoft Word (.docx)** and scan the
+`.docx`. It keeps text color, highlight, font size, comments, headers, footers and
+footnotes. Do not use the plain-text, PDF or Markdown downloads.

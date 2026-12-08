@@ -1,22 +1,27 @@
 {
   "name": "ai-trap-detector",
-  "description": "Scan PDF, DOCX, PPTX, HTML, Markdown, plain text, and Google Docs JSON for hidden AI traps, invisible styling, Unicode smuggling, and indirect prompt injections.",
+  "description": "Find text a human can't see but an AI will read: hidden prompt injections, grading canaries and invisible Unicode in PDF, DOCX, PPTX, HTML, Markdown, text and Google Docs. Read-only and deterministic.",
   "version": "1.0.0",
   "author": {
-    "name": "qlintenFX"
+    "name": "qlintenFX",
+    "url": "https://github.com/qlintenFX"
   },
-  "homepage": "https://skills.sh/qlintenFX/ai-trap-detector",
+  "homepage": "https://qlintenfx.github.io/ai-trap-detector/",
   "repository": "https://github.com/qlintenFX/ai-trap-detector",
   "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
   "keywords": [
-    "agent-skills",
-    "skills-sh",
     "prompt-injection",
+    "indirect-prompt-injection",
     "ai-security",
     "document-security",
+    "hidden-text",
     "unicode-smuggling",
+    "ascii-smuggling",
     "pdf",
-    "docx"
+    "docx",
+    "pptx",
+    "agent-skills"
   ],
   "skills": [
     "./skills/ai-trap-detector"

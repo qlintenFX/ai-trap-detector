@@ -3,8 +3,8 @@
   "notGrouped": "bottom",
   "groupings": [
     {
-      "title": "Document Security",
-      "description": "Detect hidden AI traps, invisible text, Unicode smuggling, and indirect prompt injections in untrusted documents.",
+      "title": "Document security",
+      "description": "Find hidden prompt injections, grading canaries and invisible Unicode in documents before an agent reads them.",
       "skills": [
         "ai-trap-detector"
       ]

@@ -1,0 +1,20 @@
+name: Feature request
+description: A new format, check or integration
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Keep in mind the scanner stays read-only, offline and standard-library-only (except pymupdf for PDFs).
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
