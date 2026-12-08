@@ -26,7 +26,7 @@ First public release.
 - Hardened parsing: XML with DTDs or entities is refused, archive members are capped at 50 MB, and one broken file never stops a folder scan.
 - Example documents with harmless traps, plus clean look-alikes, in `examples/`.
 - Trigger and task evals in `evals/`.
-- Claude Code plugin marketplace, skills.sh metadata, release ZIP for Claude.ai, CI on Linux, macOS and Windows.
+- Claude Code plugin marketplace (also read by Codex and Copilot), skills.sh metadata, a release ZIP for any agent plus a Claude.ai ZIP with a description under 200 characters, CI on Linux, macOS and Windows.
 
 [Unreleased]: https://github.com/qlintenFX/ai-trap-detector/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/qlintenFX/ai-trap-detector/releases/tag/v1.0.0
