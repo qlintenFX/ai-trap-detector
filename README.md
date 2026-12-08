@@ -108,11 +108,14 @@ Run it again to update.
 <details>
 <summary><b>Claude.ai and the Claude desktop app</b></summary>
 
-1. Download `ai-trap-detector-<version>.zip` from the [latest release](https://github.com/qlintenFX/ai-trap-detector/releases/latest).
-2. In Claude, open **Settings → Capabilities → Skills** and upload the ZIP.
+1. Turn on code execution: **Settings → Capabilities → Code execution and file creation**.
+2. Download `ai-trap-detector-<version>-claude-ai.zip` from the [latest release](https://github.com/qlintenFX/ai-trap-detector/releases/latest).
+3. Open **Customize → Skills**, click **+**, choose **Upload a skill** and pick the ZIP.
 
-Code execution must be enabled. PDF scanning needs `pymupdf`, which the sandbox
-may not have; every other format works with the standard library.
+This ZIP is the same skill with a shorter description, because Claude.ai
+documents a 200-character limit for uploaded skills. PDF scanning needs
+`pymupdf`, which the sandbox may not have; every other format works with the
+standard library.
 
 </details>
 

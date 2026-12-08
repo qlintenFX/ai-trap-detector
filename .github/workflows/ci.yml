@@ -53,8 +53,16 @@ jobs:
             exit 1
           fi
 
-      - name: Build the release ZIP
+      - name: Build the release ZIPs
         run: python scripts/package_skill.py
+
+      - name: Both ZIPs pass the Agent Skills validator
+        run: |
+          for zip in dist/*.zip; do
+            dir="$RUNNER_TEMP/$(basename "$zip" .zip)"
+            python -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$zip" "$dir"
+            uvx --from skills-ref==0.1.1 agentskills validate "$dir/ai-trap-detector"
+          done
 
   test:
     name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
