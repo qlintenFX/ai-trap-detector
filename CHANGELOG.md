@@ -7,6 +7,15 @@ codes are the public API: a breaking change to either means a new major version.
 
 ## [Unreleased]
 
+### Fixed
+
+- Release ZIPs are now byte-identical whether they are built on Windows, macOS or Linux. Entries are stored uncompressed, so the ZIPs grow from about 35 KB to 115 KB. The 1.0.0 ZIPs have the right contents, but rebuilding them on another OS gave a different checksum.
+- `package_skill.py --out` no longer crashes when the output folder is outside the repository.
+
+### Added
+
+- Tests for the release packaging: entry order, fixed metadata, line endings and the Claude.ai description.
+
 ## [1.0.0] - 2026-12-08
 
 First public release.
