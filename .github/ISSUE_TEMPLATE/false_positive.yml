@@ -1,0 +1,45 @@
+name: False positive
+description: A normal document was flagged
+title: "[false positive] "
+labels: ["false-positive"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        False positives make people ignore real warnings, so these reports matter.
+
+        Do not attach confidential documents. Redact excerpts if needed, or describe how to create a similar file.
+  - type: dropdown
+    id: format
+    attributes:
+      label: File format
+      options: [PDF, DOCX, PPTX, HTML, Markdown, Plain text, Google Docs JSON, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: finding
+    attributes:
+      label: The finding
+      description: Paste the finding from `scan_traps.py <file> --json` (redacted if needed).
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it is not hidden
+      description: What does a reader actually see at that spot? Which app created the document?
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: Sample file
+      description: Attach a file that reproduces the problem, if you can share one.
+  - type: input
+    id: version
+    attributes:
+      label: Scanner version
+      placeholder: "1.0.0"
+    validations:
+      required: true

@@ -1,0 +1,49 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Publish GitHub release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Every version matches the tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: python scripts/validate_skill.py --expect-version "${TAG#v}"
+
+      - name: Unit tests
+        run: |
+          python -m pip install "pymupdf>=1.24,<3"
+          python -m unittest discover -s tests
+
+      - name: Package the skill
+        run: python scripts/package_skill.py
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh release create "$TAG" dist/*.zip dist/*.zip.sha256 \
+            --repo "$REPO" \
+            --title "$TAG" \
+            --notes-file dist/RELEASE_NOTES.md \
+            --verify-tag

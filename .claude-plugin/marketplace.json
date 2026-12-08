@@ -1,24 +1,35 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "ai-trap-detector",
-  "description": "Document security skill for detecting hidden AI traps, invisible text, Unicode smuggling, and indirect prompt injections",
+  "name": "qlintenfx",
+  "description": "Agent skills by qlintenFX.",
   "owner": {
-    "name": "qlintenFX"
+    "name": "qlintenFX",
+    "url": "https://github.com/qlintenFX"
   },
   "metadata": {
-    "description": "Deterministic document security skills for AI coding agents",
+    "description": "Agent skills by qlintenFX.",
     "version": "1.0.0"
   },
   "plugins": [
     {
       "name": "ai-trap-detector",
-      "description": "Scan PDF, DOCX, PPTX, HTML, Markdown, plain text, and Google Docs JSON for hidden AI traps, invisible styling, Unicode smuggling, and indirect prompt injections.",
+      "description": "Find text a human can't see but an AI will read: hidden prompt injections, grading canaries and invisible Unicode in PDF, DOCX, PPTX, HTML, Markdown, text and Google Docs. Read-only and deterministic.",
+      "version": "1.0.0",
       "source": "./",
       "strict": false,
       "skills": [
         "./skills/ai-trap-detector"
       ],
-      "category": "security"
+      "category": "security",
+      "homepage": "https://qlintenfx.github.io/ai-trap-detector/",
+      "license": "MIT",
+      "keywords": [
+        "prompt-injection",
+        "ai-security",
+        "document-security",
+        "hidden-text",
+        "unicode-smuggling"
+      ]
     }
   ]
 }

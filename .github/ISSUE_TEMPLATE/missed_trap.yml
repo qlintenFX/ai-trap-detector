@@ -1,0 +1,46 @@
+name: Missed trap
+description: Hidden text that the scanner did not catch
+title: "[missed trap] "
+labels: ["missed-trap"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a miss. If the hiding technique is **new and not publicly documented**, please [report it privately](https://github.com/qlintenFX/ai-trap-detector/security/advisories/new) instead.
+
+        Do not attach confidential documents. A small file you created yourself is ideal.
+  - type: dropdown
+    id: format
+    attributes:
+      label: File format
+      options: [PDF, DOCX, PPTX, HTML, Markdown, Plain text, Google Docs JSON, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: technique
+    attributes:
+      label: How is the text hidden?
+      description: For example "white text on a white table cell", "text behind an image", "font size 1pt set through a style".
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: Attach a minimal file, or describe how to create one (app and version, steps).
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Scanner output
+      description: Output of `scan_traps.py <file> --json`.
+      render: json
+  - type: input
+    id: version
+    attributes:
+      label: Scanner version
+      description: Output of `scan_traps.py --version`.
+      placeholder: "1.0.0"
+    validations:
+      required: true

@@ -1,0 +1,33 @@
+name: Bug report
+description: The scanner crashed, hung or behaved unexpectedly
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the command you ran and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output or traceback
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Scanner version
+      description: Output of `scan_traps.py --version`.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, pymupdf version, and the agent you use (Claude Code, Codex, Cursor, ...).
+      placeholder: "Windows 11, Python 3.12, pymupdf 1.26, Claude Code"
+    validations:
+      required: true

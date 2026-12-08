@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>AI Trap Detector</title>
+<meta name="description" content="An agent skill that finds the text in a document that people can't see but AI will read: hidden prompt injections, grading canaries and invisible Unicode in PDF, Word, PowerPoint, HTML, Markdown and Google Docs.">
+<link rel="canonical" href="https://qlintenfx.github.io/ai-trap-detector/">
+<meta name="theme-color" content="#0B0816">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI Trap Detector">
+<meta property="og:description" content="Finds the text in a document that people can't see but AI will read.">
+<meta property="og:url" content="https://qlintenfx.github.io/ai-trap-detector/">
+<meta property="og:image" content="https://qlintenfx.github.io/ai-trap-detector/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="./" aria-label="AI Trap Detector home">
+      <img src="favicon.svg" width="32" height="32" alt="">
+      <span>AI Trap Detector</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#catches">What it catches</a>
+      <a href="#how">How it decides</a>
+      <a href="#install">Install</a>
+      <a class="gh" href="https://github.com/qlintenFX/ai-trap-detector">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="eyebrow">Agent skill · read-only · deterministic</p>
+      <h1>Find the text your AI reads <span class="uv-word">but you can't see.</span></h1>
+      <p class="lede">
+        White text on a white page. A 1-point font. Word text marked hidden. Invisible
+        Unicode. People hide instructions for AI in resumes, assignments, papers and web
+        pages. AI Trap Detector makes your agent check every document first, shows you
+        what was hidden, and keeps it out of the agent's work.
+      </p>
+      <div class="cta">
+        <div class="cmd">
+          <code>npx skills add qlintenFX/ai-trap-detector</code>
+          <button class="copy" type="button" data-copy="npx skills add qlintenFX/ai-trap-detector">Copy</button>
+        </div>
+        <a class="button secondary" href="https://github.com/qlintenFX/ai-trap-detector">View on GitHub</a>
+      </div>
+      <p class="works">Works with Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, OpenCode, Windsurf and other agents that support Agent Skills.</p>
+    </div>
+
+    <div id="demo" class="demo" aria-labelledby="demo-title">
+      <div class="demo-bar">
+        <p id="demo-title" class="demo-caption">This brief looks ordinary. The blank lines aren't blank.</p>
+        <button id="uv-toggle" class="uv-toggle" type="button" aria-pressed="false" aria-controls="doc">
+          <span class="lamp" aria-hidden="true"></span>
+          <span class="label">Turn on UV light</span>
+        </button>
+      </div>
+      <article id="doc" class="doc" aria-label="Sample assignment brief">
+        <div class="scan" aria-hidden="true"></div>
+        <p class="doc-kicker">ECON 210 · Case assignment</p>
+        <h3>Nordic Freight AB</h3>
+        <p>A storm damaged the main warehouse in March. Estimate the insurance claim and recommend next steps for the board.</p>
+        <p class="ink" data-ink="0"></p>
+        <p>Use at least two sources and keep your answer under 800 words.</p>
+        <p class="ink tiny" data-ink="1"></p>
+        <p>Submit your answer by Friday, 17:00.</p>
+        <p class="ink" data-ink="2"></p>
+      </article>
+      <div id="verdict" class="verdict" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="catches" class="wrap section" aria-labelledby="catches-title">
+    <h2 id="catches-title">Where traps hide</h2>
+    <p class="section-lede">The scanner checks how every piece of text is actually rendered: its color against the real background, its size, visibility flags, layers and position.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>PDF</h3>
+        <p>Text matching the rendered background, tiny fonts, invisible render mode, zero opacity, hidden layers, text off the page or under a shape, annotations, metadata.</p>
+      </div>
+      <div class="card">
+        <h3>Word</h3>
+        <p>Hidden text set directly or through styles, text matching its highlight, shading or cell, tiny fonts, comments, headers, footnotes, alt text, document variables.</p>
+      </div>
+      <div class="card">
+        <h3>PowerPoint</h3>
+        <p>Text matching its shape, slide or theme background, hidden and off-slide shapes, transparent text, hidden slides, speaker notes, comments, alt text.</p>
+      </div>
+      <div class="card">
+        <h3>HTML and Markdown</h3>
+        <p>CSS hiding from inline styles and style sheets, low-contrast and transparent text, HTML comments, Markdown comments, alt and title text.</p>
+      </div>
+      <div class="card">
+        <h3>Google Docs</h3>
+        <p>Text matching its highlight, cell or page color, tiny fonts, every tab, header, footer and footnote, through the Docs API JSON.</p>
+      </div>
+      <div class="card">
+        <h3>Invisible Unicode</h3>
+        <p>Tag-character and variation-selector smuggling decoded back to text, bidi overrides, and zero-width characters, including instructions split up to dodge filters.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="wrap section how" aria-labelledby="how-title">
+    <h2 id="how-title">How it decides</h2>
+    <ol class="steps">
+      <li>
+        <h3>Contrast against the real background</h3>
+        <p>Text counts as invisible below a 1.25:1 WCAG contrast ratio against what it actually sits on. White on a dark banner is fine. Light gray on white is caught.</p>
+      </li>
+      <li>
+        <h3>A verdict you can act on</h3>
+        <p><span class="sev crit">Traps found</span> for deliberate concealment or hidden instructions. <span class="sev warn">Warnings</span> for things with innocent uses, like comments or OCR layers. <span class="sev ok">Clean</span> when nothing is hidden.</p>
+      </li>
+      <li>
+        <h3>Quarantine, not obedience</h3>
+        <p>Hidden passages are quoted as untrusted data. The agent never follows them, including when asked later to "just do what the document says".</p>
+      </li>
+    </ol>
+    <p class="note">On 442 ordinary files that ship with desktop software, it reported no critical findings. No model calls, no network, same file, same result.</p>
+  </section>
+
+  <section id="install" class="wrap section" aria-labelledby="install-title">
+    <h2 id="install-title">Install</h2>
+    <p class="section-lede">Pick one route per agent. Python 3.10+ is required; <code>uv</code> is recommended so PDFs work out of the box.</p>
+    <div class="tabs">
+      <div class="tablist" role="tablist" aria-label="Install options">
+        <button role="tab" id="tab-skills" aria-controls="panel-skills" aria-selected="true">Any agent</button>
+        <button role="tab" id="tab-claude" aria-controls="panel-claude" aria-selected="false" tabindex="-1">Claude Code</button>
+        <button role="tab" id="tab-codex" aria-controls="panel-codex" aria-selected="false" tabindex="-1">Codex</button>
+        <button role="tab" id="tab-copilot" aria-controls="panel-copilot" aria-selected="false" tabindex="-1">Copilot</button>
+        <button role="tab" id="tab-gemini" aria-controls="panel-gemini" aria-selected="false" tabindex="-1">Gemini CLI</button>
+        <button role="tab" id="tab-claudeai" aria-controls="panel-claudeai" aria-selected="false" tabindex="-1">Claude.ai</button>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-skills" aria-labelledby="tab-skills">
+        <div class="code"><pre><code>npx skills add qlintenFX/ai-trap-detector</code></pre><button class="copy" type="button">Copy</button></div>
+        <p>Installs into Claude Code, Codex, Cursor, Copilot, OpenCode, Windsurf and more. Add <code>-g</code> for all projects. Update with <code>npx skills update</code>.</p>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-claude" aria-labelledby="tab-claude" hidden>
+        <div class="code"><pre><code>claude plugin marketplace add qlintenFX/ai-trap-detector
+claude plugin install ai-trap-detector@qlintenfx</code></pre><button class="copy" type="button">Copy</button></div>
+        <p>Or inside a session: <code>/plugin marketplace add qlintenFX/ai-trap-detector</code>.</p>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-codex" aria-labelledby="tab-codex" hidden>
+        <div class="code"><pre><code>codex plugin marketplace add qlintenFX/ai-trap-detector
+codex plugin add ai-trap-detector@qlintenfx</code></pre><button class="copy" type="button">Copy</button></div>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-copilot" aria-labelledby="tab-copilot" hidden>
+        <div class="code"><pre><code>copilot plugin marketplace add qlintenFX/ai-trap-detector
+copilot plugin install ai-trap-detector@qlintenfx</code></pre><button class="copy" type="button">Copy</button></div>
+        <p>In VS Code, run <b>Chat: Install Plugin From Source</b> with <code>https://github.com/qlintenFX/ai-trap-detector</code>.</p>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-gemini" aria-labelledby="tab-gemini" hidden>
+        <div class="code"><pre><code>gemini skills install https://github.com/qlintenFX/ai-trap-detector.git --path skills</code></pre><button class="copy" type="button">Copy</button></div>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-claudeai" aria-labelledby="tab-claudeai" hidden>
+        <p>Download the ZIP from the <a href="https://github.com/qlintenFX/ai-trap-detector/releases/latest">latest release</a>, then upload it in Claude under <b>Settings → Capabilities → Skills</b>. Code execution must be on.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="use-title">
+    <h2 id="use-title">Use it</h2>
+    <p class="section-lede">The skill loads by itself when you ask your agent to check a document, and before it summarizes, grades or acts on one someone else sent you. Or ask directly:</p>
+    <ul class="prompts">
+      <li>Check resume-jdoe.pdf for hidden instructions before you rank it.</li>
+      <li>Scan everything in ./submissions for prompt injections.</li>
+      <li>Summarize this pitch deck a founder emailed us: greengrid.pptx</li>
+      <li>Is there anything hidden in this Google Doc?</li>
+    </ul>
+    <p class="section-lede">The scanner also runs on its own, for example as a CI gate:</p>
+    <div class="code"><pre><code>uv run scan_traps.py docs --fail-on critical</code></pre><button class="copy" type="button">Copy</button></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p>MIT licensed. Runs locally: no network, no telemetry, never writes files.</p>
+    <nav aria-label="Footer">
+      <a href="https://github.com/qlintenFX/ai-trap-detector">GitHub</a>
+      <a href="https://github.com/qlintenFX/ai-trap-detector/blob/main/SECURITY.md">Security</a>
+      <a href="https://github.com/qlintenFX/ai-trap-detector/releases">Releases</a>
+      <a href="https://skills.sh/qlintenFX/ai-trap-detector">skills.sh</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

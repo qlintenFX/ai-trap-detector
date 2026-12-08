@@ -2,10 +2,11 @@
   "version": "1.0.0",
   "organization": "qlintenFX",
   "date": "December 2026",
-  "abstract": "Deterministic, read-only agent skill and Python scanner for detecting hidden AI traps, indirect prompt injections, invisible styling, Unicode smuggling, and grading canaries across PDF, DOCX, PPTX, HTML, Markdown, plain text, and Google Docs JSON.",
+  "abstract": "Deterministic, read-only agent skill and Python scanner that finds text a human cannot see but an AI will read: background-matched or tiny text, hidden Word and PowerPoint content, invisible PDF render modes, layers and opacity, CSS hiding, comments, metadata, alt text and invisible Unicode (tag smuggling, variation-selector steganography, zero-width and bidi controls) across PDF, DOCX, PPTX, HTML, Markdown, plain text and Google Docs JSON. Findings are reported as untrusted, defanged data so the agent never follows them.",
   "references": [
     "https://agentskills.io/specification",
-    "https://skills.sh/qlintenFX/ai-trap-detector",
-    "https://owasp.org/www-project-top-10-for-large-language-model-applications/"
+    "https://github.com/qlintenFX/ai-trap-detector",
+    "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+    "https://www.w3.org/TR/WCAG21/#dfn-contrast-ratio"
   ]
 }

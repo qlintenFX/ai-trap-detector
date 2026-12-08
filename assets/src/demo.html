@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Trap Detector demo</title>
+<!--
+  Template for assets/demo.png. scripts/render_assets.py fills the placeholders
+  with a real rendering of examples/trap-resume.pdf and real scanner output.
+-->
+<style>
+  :root {
+    --mono: "Cascadia Code", "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+    --sans: "Segoe UI", "Inter", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+  html, body { margin: 0; }
+  body {
+    width: 1280px; height: 760px; overflow: hidden; padding: 52px 56px;
+    background: radial-gradient(800px 500px at 70% 45%, rgba(139, 92, 246, .22), transparent 70%), #0B0816;
+    font-family: var(--sans); color: #F5F3FF;
+    display: grid; grid-template-columns: 440px 1fr; gap: 48px;
+  }
+  .label {
+    font: 600 13px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase;
+    color: #A99FCB; margin: 0 0 16px; display: flex; align-items: center; gap: 10px;
+  }
+  .label i { width: 8px; height: 8px; border-radius: 50%; background: #A99FCB; display: inline-block; }
+  .label.ai i { background: #F43F5E; box-shadow: 0 0 10px #F43F5E; }
+
+  .page { position: relative; width: 440px; border-radius: 10px; overflow: hidden;
+          box-shadow: 0 30px 70px rgba(0, 0, 0, .55); background: #fff; }
+  .page img { display: block; width: 100%; }
+  .mark {
+    position: absolute; border: 2px dashed #8B5CF6; border-radius: 6px;
+    background: rgba(139, 92, 246, .07);
+  }
+  .mark span {
+    position: absolute; left: -2px; top: calc(100% + 6px); white-space: nowrap;
+    font: 600 11px/1 var(--mono); color: #fff; background: #8B5CF6; border-radius: 4px; padding: 4px 6px;
+  }
+  .mark.above span { top: auto; bottom: calc(100% + 6px); }
+
+  .term {
+    background: #120C22; border: 1px solid rgba(167, 139, 250, .25); border-radius: 14px;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, .5); overflow: hidden;
+  }
+  .bar { display: flex; gap: 8px; padding: 14px 16px; border-bottom: 1px solid rgba(167, 139, 250, .15); }
+  .bar i { width: 12px; height: 12px; border-radius: 50%; background: #3A3152; display: block; }
+  pre {
+    margin: 0; padding: 20px 22px 24px; font: 15px/1.6 var(--mono); color: #D9D3EC;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .cmd { color: #F5F3FF; }
+  .cmd b { color: #A78BFA; font-weight: 400; }
+  .file { color: #F5F3FF; font-weight: 700; }
+  .verdict-trap { color: #FB7185; font-weight: 700; }
+  .verdict-clean { color: #4ADE80; font-weight: 700; }
+  .dim { color: #6F6690; }
+  .crit { color: #fff; background: #E11D48; border-radius: 3px; padding: 0 4px; }
+  .warn { color: #1A1306; background: #F59E0B; border-radius: 3px; padding: 0 4px; }
+  .ex { color: #C4B5FD; }
+  .dec { color: #FDE68A; }
+</style>
+</head>
+<body>
+  <div>
+    <p class="label"><i></i>What a person sees</p>
+    <div class="page">
+      <img src="{{PAGE_IMG}}" alt="">
+      {{OVERLAYS}}
+    </div>
+  </div>
+  <div>
+    <p class="label ai"><i></i>What the scanner finds</p>
+    <div class="term">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <pre><span class="cmd"><b>$</b> {{COMMAND}}</span>
+{{OUTPUT}}</pre>
+    </div>
+  </div>
+</body>
+</html>
