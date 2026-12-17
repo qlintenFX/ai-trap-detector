@@ -11,8 +11,10 @@ Writes, under dist/:
   *.zip.sha256                              checksums in `sha256sum` format
   RELEASE_NOTES.md                          the CHANGELOG section for <version>
 
-The archive is reproducible: entries are sorted, timestamps are fixed and
-caches are excluded, so the same sources always produce the same checksum.
+The archives are reproducible on any OS: entries are sorted by their POSIX
+path, timestamps and Unix attributes are fixed, caches are excluded and files are
+stored uncompressed (zlib and zlib-ng compress differently), so the same sources
+always produce the same checksum.
 
 Usage:
     python scripts/package_skill.py [--out dist]
@@ -65,11 +67,12 @@ def with_short_description(skill_md: bytes) -> bytes:
 
 
 def write_zip(archive: Path, files: list[Path], *, claude_ai: bool = False) -> str:
-    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_STORED) as zf:
         for path in files:
             rel = path.relative_to(SKILL_DIR).as_posix()
             info = zipfile.ZipInfo(f"{SKILL}/{rel}", date_time=FIXED_TIME)
-            info.compress_type = zipfile.ZIP_DEFLATED
+            info.compress_type = zipfile.ZIP_STORED
+            info.create_system = 3  # Unix, so Windows and Linux builds match
             mode = 0o755 if path.suffix == ".py" and path.parent.name == "scripts" else 0o644
             info.external_attr = (0o100000 | mode) << 16
             data = path.read_bytes().replace(b"\r\n", b"\n")
@@ -78,7 +81,8 @@ def write_zip(archive: Path, files: list[Path], *, claude_ai: bool = False) -> s
             zf.writestr(info, data)
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     archive.with_name(f"{archive.name}.sha256").write_text(f"{digest}  {archive.name}\n", encoding="utf-8")
-    print(f"{archive.relative_to(ROOT).as_posix()}  ({len(files)} files, sha256 {digest})")
+    shown = archive.relative_to(ROOT) if archive.is_relative_to(ROOT) else archive
+    print(f"{shown.as_posix()}  ({len(files)} files, sha256 {digest})")
     return digest
 
 
@@ -88,8 +92,9 @@ def build(out_dir: Path) -> Path:
     version = skill_version()
     out_dir.mkdir(parents=True, exist_ok=True)
     files = sorted(
-        p for p in SKILL_DIR.rglob("*")
-        if p.is_file() and not EXCLUDE_PARTS.intersection(p.parts) and p.suffix not in {".pyc", ".pyo"}
+        (p for p in SKILL_DIR.rglob("*")
+         if p.is_file() and not EXCLUDE_PARTS.intersection(p.parts) and p.suffix not in {".pyc", ".pyo"}),
+        key=lambda p: p.relative_to(SKILL_DIR).as_posix(),  # Windows paths sort case-insensitively
     )
     archive = out_dir / f"{SKILL}-{version}.zip"
     write_zip(archive, files)
